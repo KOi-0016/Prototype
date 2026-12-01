@@ -1,0 +1,3258 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>业务流程账户选择 - 原型</title>
+  <style>
+    :root {
+      --ink: #172b4d;
+      --muted: #6b778c;
+      --line: #e6eaf0;
+      --surface: #ffffff;
+      --canvas: #f5f7fa;
+      --blue: #1769e0;
+      --blue-soft: #edf4ff;
+      --green: #14804a;
+      --green-soft: #eaf7ef;
+      --amber: #946200;
+      --amber-soft: #fff7e6;
+      --red: #c9372c;
+      --shadow: 0 12px 36px rgba(9, 30, 66, .16);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font: 14px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .topbar {
+      height: 58px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 0 28px;
+      background: #102a43;
+      color: #fff;
+    }
+
+    .brand {
+      font-size: 19px;
+      font-weight: 750;
+      letter-spacing: .3px;
+    }
+
+    .brand-mark {
+      display: inline-grid;
+      width: 28px;
+      height: 28px;
+      margin-right: 8px;
+      place-items: center;
+      border-radius: 7px;
+      background: #2f80ed;
+      font-size: 13px;
+    }
+
+    .topbar-title {
+      color: #d9e2ec;
+      font-size: 13px;
+    }
+
+    .topbar-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      color: #d9e2ec;
+    }
+
+    .avatar {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #d6e8ff;
+      color: #164b8e;
+      font-weight: 700;
+    }
+
+    .page {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 22px 30px 34px;
+    }
+
+    .crumb {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+
+    .crumb span {
+      margin: 0 8px;
+      color: #a5adba;
+    }
+
+    .project-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0 0 5px;
+      font-size: 24px;
+      letter-spacing: -.3px;
+    }
+
+    .subhead {
+      color: var(--muted);
+    }
+
+    .project-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .meta-chip {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--surface);
+      padding: 6px 10px;
+      color: #42526e;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .meta-chip b {
+      color: var(--ink);
+      font-weight: 650;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+
+    .step {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 58px;
+      padding: 10px 18px;
+      color: #7a869a;
+      border-right: 1px solid var(--line);
+    }
+
+    .step:last-child {
+      border-right: 0;
+    }
+
+    .step-num {
+      width: 25px;
+      height: 25px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #c8d0dc;
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .step.done {
+      color: #42526e;
+    }
+
+    .step.done .step-num {
+      background: var(--green-soft);
+      color: var(--green);
+      border-color: #b7dfc4;
+    }
+
+    .step.active {
+      background: var(--blue-soft);
+      color: #0c55bd;
+      font-weight: 650;
+    }
+
+    .step.active .step-num {
+      background: var(--blue);
+      color: white;
+      border-color: var(--blue);
+    }
+
+    .switcher {
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 18px;
+    }
+
+    .switcher button {
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: 10px 14px;
+      color: var(--muted);
+      background: transparent;
+      font-weight: 600;
+    }
+
+    .switcher button.active {
+      color: var(--blue);
+      border-bottom-color: var(--blue);
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: 0 1px 2px rgba(9, 30, 66, .03);
+    }
+
+    .intro-card {
+      padding: 17px 20px;
+      margin-bottom: 14px;
+    }
+
+    .intro-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .info-icon {
+      flex: 0 0 24px;
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-weight: 800;
+    }
+
+    .intro-title {
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .intro-copy {
+      color: #526179;
+    }
+
+    .rule-note {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      margin: 13px 0 0 36px;
+      color: #526179;
+      font-size: 12px;
+    }
+
+    .rule-note span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rule-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+
+    .rule-dot.lock {
+      background: var(--amber);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .toolbar-left,
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .toolbar-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid #cbd3df;
+      border-radius: 6px;
+      padding: 7px 11px;
+      background: white;
+      color: #344563;
+      font-weight: 600;
+      transition: .15s ease;
+    }
+
+    .btn:hover {
+      border-color: #7a9ed6;
+      background: #f8fbff;
+    }
+
+    .btn.primary {
+      color: white;
+      border-color: var(--blue);
+      background: var(--blue);
+    }
+
+    .btn.primary:hover {
+      background: #0c55bd;
+    }
+
+    .btn.ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--blue);
+    }
+
+    .btn.danger {
+      color: var(--red);
+    }
+
+    .search {
+      position: relative;
+      width: 240px;
+    }
+
+    .search input,
+    .form-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 11px 0 34px;
+      border: 1px solid #cbd3df;
+      border-radius: 6px;
+      outline: none;
+      color: var(--ink);
+      background: white;
+    }
+
+    .search input:focus,
+    .form-input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 2px rgba(23, 105, 224, .12);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 8px;
+      color: #7a869a;
+    }
+
+    .counter {
+      padding: 5px 9px;
+      border-radius: 5px;
+      background: var(--blue-soft);
+      color: #175cba;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .table-wrap {
+      overflow: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    .account-table {
+      min-width: 1050px;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      padding: 10px 9px;
+      border-bottom: 1px solid var(--line);
+      background: #f8fafc;
+      color: #526179;
+      font-size: 12px;
+      font-weight: 650;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 9px;
+      border-bottom: 1px solid #edf0f4;
+      background: white;
+      color: #344563;
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    tbody tr:hover td {
+      background: #fafcff;
+    }
+
+    .account-table th:nth-child(n+3),
+    .account-table td:nth-child(n+3) {
+      text-align: center;
+    }
+
+    .account-table th:first-child,
+    .account-table td:first-child {
+      padding-left: 18px;
+    }
+
+    .code {
+      color: #6b778c;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .account-name {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .tag-lock {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 7px;
+      border-radius: 4px;
+      padding: 2px 5px;
+      color: var(--amber);
+      background: var(--amber-soft);
+      font-size: 10px;
+      font-weight: 650;
+    }
+
+    .flow-head {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .flow-select-all {
+      font-size: 10px;
+      color: var(--blue);
+      text-decoration: none;
+    }
+
+    .flow-select-all:hover {
+      text-decoration: underline;
+    }
+
+    .check {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--blue);
+      vertical-align: middle;
+      cursor: pointer;
+    }
+
+    .check:disabled {
+      cursor: not-allowed;
+      accent-color: #d5dce5;
+    }
+
+    .locked-cell {
+      position: relative;
+    }
+
+    .locked-cell:hover::after {
+      position: absolute;
+      z-index: 5;
+      left: 50%;
+      bottom: calc(100% + 6px);
+      transform: translateX(-50%);
+      content: attr(data-tip);
+      padding: 6px 8px;
+      border-radius: 5px;
+      background: #253858;
+      color: white;
+      font-size: 11px;
+      white-space: nowrap;
+      box-shadow: var(--shadow);
+    }
+
+    .table-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 16px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .footer-actions {
+      display: flex;
+      gap: 9px;
+    }
+
+    .screen-footnote {
+      margin: 11px 3px 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .templates-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .templates-head h2,
+    .section-title {
+      margin: 0 0 4px;
+      font-size: 18px;
+    }
+
+    .templates-head p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      padding: 0 20px 14px;
+    }
+
+    .filter-pill {
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      color: #526179;
+      background: white;
+      font-size: 12px;
+    }
+
+    .filter-pill.selected {
+      border-color: #9dc2f5;
+      color: #175cba;
+      background: var(--blue-soft);
+    }
+
+    .template-table {
+      min-width: 820px;
+    }
+
+    .template-table th,
+    .template-table td {
+      text-align: left;
+      padding: 12px 14px;
+    }
+
+    .template-name {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .template-sub {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 3px 7px;
+      border-radius: 12px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .status.disabled {
+      background: #f1f2f4;
+      color: #7a869a;
+    }
+
+    .template-action {
+      color: var(--blue);
+      border: 0;
+      background: transparent;
+      font-weight: 650;
+    }
+
+    .template-action:disabled {
+      color: #a5adba;
+      cursor: not-allowed;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(9, 30, 66, .45);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: min(660px, 100%);
+      max-height: min(84vh, 760px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 12px;
+      background: white;
+      box-shadow: var(--shadow);
+    }
+
+    .modal.wide {
+      width: min(850px, 100%);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 68px;
+      padding: 12px 21px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .modal-head h3 {
+      margin: 0 0 3px;
+      font-size: 17px;
+    }
+
+    .modal-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .close {
+      border: 0;
+      background: transparent;
+      color: #7a869a;
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .modal-body {
+      overflow: auto;
+      padding: 18px 21px;
+    }
+
+    .modal-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 9px;
+      padding: 13px 21px;
+      border-top: 1px solid var(--line);
+      background: #fbfcfe;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 7px;
+      color: #344563;
+      font-weight: 650;
+    }
+
+    .form-input {
+      padding-left: 11px;
+    }
+
+    .hint {
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .alert {
+      display: flex;
+      gap: 9px;
+      margin-bottom: 13px;
+      padding: 10px 12px;
+      border: 1px solid #cfe0f8;
+      border-radius: 7px;
+      color: #344563;
+      background: #f4f8ff;
+      font-size: 12px;
+    }
+
+    .alert.warning {
+      border-color: #f2d89b;
+      background: #fff9eb;
+    }
+
+    .template-option {
+      display: grid;
+      grid-template-columns: 18px 1fr auto;
+      align-items: center;
+      gap: 11px;
+      padding: 12px 10px;
+      border-bottom: 1px solid #edf0f4;
+    }
+
+    .template-option:last-child {
+      border-bottom: 0;
+    }
+
+    .template-option input {
+      accent-color: var(--blue);
+    }
+
+    .template-option strong {
+      display: block;
+    }
+
+    .template-option small {
+      color: var(--muted);
+    }
+
+    .template-choice-table {
+      min-width: 760px;
+    }
+
+    .template-choice-table thead th {
+      text-align: center;
+    }
+
+    .template-choice-table th:first-child,
+    .template-choice-table td:first-child {
+      width: 46px;
+      padding-left: 8px;
+      padding-right: 8px;
+      text-align: center;
+    }
+
+    .template-choice-table input {
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    .template-choice-table input:disabled {
+      cursor: not-allowed;
+    }
+
+    .template-choice-table .template-incompatible td {
+      color: #929eaa;
+      background: #f8fafc;
+    }
+
+    .template-choice-table tr:not(.template-incompatible) {
+      cursor: pointer;
+    }
+
+    .template-choice-table tr:not(.template-incompatible):hover td {
+      background: #f2f8ff;
+    }
+
+    .template-preview-table .account-tag {
+      cursor: default;
+    }
+
+    .diff-summary {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .diff-chip {
+      padding: 6px 9px;
+      border-radius: 5px;
+      background: #f1f4f8;
+      color: #42526e;
+      font-size: 12px;
+    }
+
+    .diff-chip.good {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .diff-chip.warn {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .diff-table {
+      min-width: 600px;
+    }
+
+    .diff-table th,
+    .diff-table td {
+      padding: 9px 10px;
+    }
+
+    .diff-added {
+      color: var(--green);
+    }
+
+    .diff-removed {
+      color: var(--red);
+    }
+
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 40;
+      max-width: 420px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      color: white;
+      background: #253858;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: .2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.error {
+      background: #ae2e24;
+    }
+
+    @media (max-width: 850px) {
+      .page {
+        padding: 17px 14px 28px;
+      }
+
+      .topbar {
+        padding: 0 15px;
+      }
+
+      .project-head {
+        flex-direction: column;
+      }
+
+      .project-meta {
+        justify-content: flex-start;
+      }
+
+      .steps {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .step:nth-child(2) {
+        border-right: 0;
+      }
+
+      .step:nth-child(-n+2) {
+        border-bottom: 1px solid var(--line);
+      }
+
+      .toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .toolbar-right {
+        width: 100%;
+      }
+
+      .search {
+        flex: 1;
+        min-width: 180px;
+      }
+
+      h1 {
+        font-size: 21px;
+      }
+    }
+  </style>
+  <style>
+    body {
+      min-width: 760px;
+      background: #d7dce2;
+      color: #202b36;
+      font: 13px/1.4 "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+
+    .topbar {
+      height: 32px;
+      gap: 8px;
+      padding: 0 8px;
+      border-bottom: 1px solid #aeb8c4;
+      background: linear-gradient(#f7f8fa, #e6e9ed);
+      color: #263445;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+    }
+
+    .brand-mark {
+      width: 22px;
+      height: 22px;
+      margin: 0;
+      border: 1px solid #6b819a;
+      border-radius: 2px;
+      background: #315d85;
+      font-size: 10px;
+    }
+
+    .topbar-title {
+      color: #263445;
+      font-size: 12px;
+    }
+
+    .window-controls {
+      display: flex;
+      align-self: stretch;
+      margin-left: auto;
+    }
+
+    .window-controls button {
+      width: 42px;
+      border: 0;
+      border-left: 1px solid transparent;
+      background: transparent;
+      color: #35475b;
+      font: 13px "Segoe UI", sans-serif;
+    }
+
+    .window-controls button:hover {
+      border-left-color: #c4cbd3;
+      background: #dce2e8;
+    }
+
+    .window-controls button:last-child:hover {
+      background: #c42b1c;
+      color: white;
+    }
+
+    .menubar {
+      height: 27px;
+      display: flex;
+      align-items: center;
+      gap: 1px;
+      padding: 0 8px;
+      border-bottom: 1px solid #c1c8d0;
+      background: #f3f4f6;
+      color: #28394b;
+      font-size: 12px;
+    }
+
+    .menubar button {
+      height: 23px;
+      padding: 0 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: inherit;
+    }
+
+    .menubar button:hover {
+      border-color: #9fb6cf;
+      background: #e6eff8;
+    }
+
+    .menu-user {
+      margin-left: auto;
+      padding-right: 8px;
+      color: #667586;
+    }
+
+    .commandbar {
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 9px;
+      border-bottom: 1px solid #abb5c0;
+      background: #e9edf1;
+      color: #384b5e;
+      font-size: 12px;
+    }
+
+    .command-item {
+      height: 27px;
+      padding: 0 8px;
+      border: 1px solid #b8c2cd;
+      border-radius: 2px;
+      background: linear-gradient(#fff, #edf0f3);
+      color: #34495e;
+    }
+
+    .command-item:hover {
+      border-color: #7e9fbd;
+      background: #f8fbff;
+    }
+
+    .command-item span {
+      margin-right: 5px;
+      font-size: 15px;
+    }
+
+    .command-divider {
+      height: 21px;
+      border-left: 1px solid #b8c1cb;
+    }
+
+    .command-path {
+      color: #728092;
+    }
+
+    .command-context {
+      margin-left: auto;
+      color: #5e6f80;
+      white-space: nowrap;
+    }
+
+    .page {
+      width: calc(100% - 24px);
+      max-width: 1580px;
+      min-height: calc(100vh - 121px);
+      margin: 9px auto 18px;
+      padding: 12px 14px 16px;
+      border: 1px solid #aeb7c1;
+      border-radius: 0;
+      background: #f4f6f8;
+      box-shadow: 0 1px 3px rgba(32, 43, 54, .12);
+    }
+
+    .crumb {
+      display: none;
+    }
+
+    .project-head {
+      align-items: center;
+      margin-bottom: 11px;
+    }
+
+    h1 {
+      margin-bottom: 2px;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .subhead {
+      font-size: 12px;
+    }
+
+    .project-meta {
+      display: none;
+    }
+
+    .steps {
+      grid-template-columns: repeat(4, 1fr);
+      margin-bottom: 10px;
+      border-color: #b7c0ca;
+      border-radius: 0;
+      background: #fff;
+    }
+
+    .step {
+      min-height: 37px;
+      gap: 7px;
+      padding: 5px 10px;
+      border-right-color: #c7ced6;
+      font-size: 12px;
+    }
+
+    .step-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 2px;
+      font-size: 11px;
+    }
+
+    .step.active {
+      background: #e6f0fa;
+    }
+
+    .switcher {
+      gap: 0;
+      margin-bottom: 11px;
+      border-bottom: 1px solid #aeb8c3;
+    }
+
+    .switcher button {
+      min-width: 100px;
+      margin-right: 2px;
+      padding: 6px 12px;
+      border: 1px solid #b7c0ca;
+      border-bottom: 0;
+      border-radius: 2px 2px 0 0;
+      background: #e9edf1;
+      color: #4c5d6e;
+      font-size: 12px;
+    }
+
+    .switcher button.active {
+      position: relative;
+      bottom: -1px;
+      border-color: #9eabb8;
+      background: #fff;
+      color: #214f79;
+    }
+
+    .card,
+    .intro-card {
+      border: 1px solid #b7c0ca;
+      border-radius: 0;
+      background: #fff;
+      box-shadow: none;
+    }
+
+    .intro-card {
+      padding: 10px 12px;
+      margin-bottom: 9px;
+      background: #fbfcfd;
+    }
+
+    .intro-row {
+      gap: 9px;
+    }
+
+    .info-icon {
+      width: 19px;
+      height: 19px;
+      flex-basis: 19px;
+      border-radius: 2px;
+    }
+
+    .intro-title {
+      margin-bottom: 1px;
+      font-size: 13px;
+    }
+
+    .intro-copy {
+      font-size: 12px;
+    }
+
+    .rule-note {
+      gap: 7px 15px;
+      margin: 7px 0 0 28px;
+      font-size: 11px;
+    }
+
+    .toolbar {
+      min-height: 42px;
+      gap: 8px;
+      padding: 6px 9px;
+      border-bottom-color: #b7c0ca;
+      background: #f6f7f8;
+    }
+
+    .toolbar-left,
+    .toolbar-right {
+      gap: 5px;
+    }
+
+    .toolbar-title {
+      font-size: 13px;
+    }
+
+    .btn {
+      min-height: 27px;
+      gap: 5px;
+      padding: 4px 8px;
+      border-color: #aeb8c3;
+      border-radius: 2px;
+      background: linear-gradient(#fff, #edf0f3);
+      color: #2f4357;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .btn:hover {
+      border-color: #7e9fbd;
+      background: #f5faff;
+    }
+
+    .btn.primary {
+      border-color: #23689e;
+      background: linear-gradient(#4388b8, #286e9f);
+      color: white;
+    }
+
+    .btn.primary:hover {
+      background: #286e9f;
+    }
+
+    .btn.ghost {
+      border-color: transparent;
+      background: transparent;
+      color: #245e8c;
+    }
+
+    .search {
+      width: 210px;
+    }
+
+    .search input,
+    .form-input {
+      height: 27px;
+      border-color: #aeb8c3;
+      border-radius: 2px;
+      background: #fff;
+      font-size: 12px;
+    }
+
+    .search input {
+      padding-left: 29px;
+    }
+
+    .search-icon {
+      top: 5px;
+      left: 9px;
+    }
+
+    .counter {
+      border-radius: 2px;
+      padding: 4px 7px;
+      font-size: 11px;
+    }
+
+    .table-wrap {
+      border: 1px solid #c1c9d1;
+    }
+
+    .account-table {
+      min-width: 1040px;
+    }
+
+    th {
+      padding: 6px 7px;
+      border-right: 1px solid #c5ccd3;
+      border-bottom: 1px solid #aeb8c3;
+      background: #e8edf2;
+      color: #34485c;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    th:last-child,
+    td:last-child {
+      border-right: 0;
+    }
+
+    td {
+      padding: 6px 7px;
+      border-right: 1px solid #e0e4e8;
+      border-bottom: 1px solid #dfe3e7;
+      color: #2c3947;
+      font-size: 12px;
+    }
+
+    tbody tr:nth-child(even) td {
+      background: #f8fafb;
+    }
+
+    tbody tr:hover td {
+      background: #eef5fb;
+    }
+
+    .account-name {
+      font-weight: 500;
+    }
+
+    .tag-lock {
+      border-radius: 2px;
+      padding: 1px 4px;
+      font-size: 10px;
+    }
+
+    .flow-select-all {
+      font-size: 10px;
+    }
+
+    .check {
+      width: 14px;
+      height: 14px;
+    }
+
+    .table-footer {
+      min-height: 36px;
+      padding: 5px 9px;
+      border-top: 1px solid #bfc7cf;
+      background: #f7f8f9;
+      font-size: 11px;
+    }
+
+    .screen-footnote {
+      margin-top: 7px;
+      font-size: 11px;
+    }
+
+    .templates-head {
+      padding: 12px 13px 10px;
+    }
+
+    .templates-head h2,
+    .section-title {
+      margin-bottom: 2px;
+      font-size: 15px;
+    }
+
+    .templates-head p {
+      font-size: 12px;
+    }
+
+    .filter-row {
+      gap: 6px;
+      padding: 0 13px 9px;
+    }
+
+    .filter-pill,
+    .meta-chip {
+      border-radius: 2px;
+      padding: 4px 8px;
+      font-size: 11px;
+    }
+
+    .template-table {
+      min-width: 820px;
+    }
+
+    .template-table th {
+      padding: 7px 9px;
+    }
+
+    .template-table td {
+      padding: 8px 9px;
+    }
+
+    .status {
+      border-radius: 2px;
+      padding: 2px 6px;
+    }
+
+    .modal {
+      border: 1px solid #7f8c99;
+      border-radius: 2px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, .28);
+    }
+
+    .modal-head {
+      min-height: 47px;
+      padding: 9px 12px;
+      border-bottom-color: #aab6c2;
+      background: linear-gradient(#edf2f6, #dce4ec);
+    }
+
+    .modal-head h3 {
+      margin-bottom: 1px;
+      font-size: 14px;
+    }
+
+    .modal-head p {
+      font-size: 11px;
+    }
+
+    .close {
+      font-size: 20px;
+    }
+
+    .modal-body {
+      padding: 13px;
+    }
+
+    .modal-foot {
+      padding: 8px 12px;
+      border-top-color: #b7c0ca;
+    }
+
+    .alert {
+      border-radius: 2px;
+      padding: 8px 9px;
+      font-size: 11px;
+    }
+
+    .template-option {
+      padding: 9px 7px;
+    }
+
+    .diff-chip {
+      border-radius: 2px;
+      padding: 4px 7px;
+      font-size: 11px;
+    }
+
+    .diff-table th,
+    .diff-table td {
+      padding: 6px 8px;
+    }
+
+    .account-table {
+      min-width: 760px;
+      table-layout: fixed;
+    }
+
+    .account-table th:first-child,
+    .account-table td:first-child {
+      width: 220px;
+      text-align: left;
+    }
+
+    .account-table th:last-child,
+    .account-table td:last-child {
+      text-align: left;
+    }
+
+    .account-table td {
+      vertical-align: top;
+    }
+
+    .process-name {
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .account-tags {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      min-height: 28px;
+    }
+
+    .account-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 4px 3px 7px;
+      border: 1px solid #c8d5e3;
+      border-radius: 3px;
+      background: #f5f8fc;
+      color: #344563;
+      white-space: nowrap;
+    }
+
+    .account-tag[draggable="true"] {
+      cursor: grab;
+    }
+
+    .account-tag.dragging {
+      opacity: .45;
+    }
+
+    .account-tag.locked {
+      border-color: #e2c47a;
+      background: #fff8e6;
+    }
+
+    .account-tag-code {
+      color: #68778a;
+      font-size: 10px;
+    }
+
+    .tag-delete {
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      border: 0;
+      border-radius: 2px;
+      background: transparent;
+      color: #68778a;
+      line-height: 16px;
+      cursor: pointer;
+    }
+
+    .tag-delete:hover {
+      background: #fce8e6;
+      color: var(--red);
+    }
+
+    .tag-delete:disabled {
+      color: #a17b1f;
+      cursor: not-allowed;
+    }
+
+    .add-account {
+      padding: 3px 7px;
+      border: 1px dashed #9aa9b8;
+      border-radius: 2px;
+      background: #fff;
+      color: #245e8c;
+      font-size: 11px;
+    }
+
+    .add-account:hover {
+      border-color: var(--blue);
+      background: #f4f8ff;
+    }
+
+    .flow-drop-target td:last-child {
+      background: #edf5ff !important;
+      outline: 1px dashed #4c87c7;
+      outline-offset: -3px;
+    }
+
+    .empty-tags {
+      color: #929eac;
+      font-size: 11px;
+    }
+
+    .picker-search {
+      margin-bottom: 10px;
+    }
+
+    .picker-list {
+      max-height: 350px;
+      overflow: auto;
+      border: 1px solid #c1c9d1;
+    }
+
+    .picker-option {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 9px;
+      border-bottom: 1px solid #e3e7eb;
+    }
+
+    .picker-option:last-child {
+      border-bottom: 0;
+    }
+
+    .picker-option:hover {
+      background: #f3f7fb;
+    }
+
+    .picker-option span {
+      flex: 1;
+    }
+
+    .picker-option small {
+      display: block;
+      color: #788493;
+    }
+
+    .picker-option em {
+      color: #7a869a;
+      font-size: 11px;
+      font-style: normal;
+    }
+
+    .picker-empty {
+      padding: 16px;
+      color: #7a869a;
+      text-align: center;
+    }
+
+    .toast {
+      right: 20px;
+      bottom: 20px;
+      border: 1px solid #64748b;
+      border-radius: 2px;
+      font-size: 12px;
+    }
+
+    @media (max-width: 1050px) {
+      .command-context {
+        display: none;
+      }
+    }
+  </style>
+  <style>
+    :root {
+      --ink: #262626;
+      --muted: #777;
+      --line: #dedede;
+      --surface: #fff;
+      --canvas: #fff;
+      --blue: #168cff;
+      --blue-soft: #d7ebff;
+      --green: #08ad54;
+      --green-soft: #eaf7ef;
+      --amber: #e99a36;
+      --amber-soft: #fff4e5;
+      --red: #c9372c;
+      --shadow: 0 3px 12px rgba(0, 0, 0, .18);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 760px;
+      margin: 0;
+      background: #fff;
+      color: #292929;
+      font: 12px/1.45 "Microsoft YaHei", "Segoe UI", sans-serif;
+    }
+
+    .topbar {
+      height: 34px;
+      gap: 0;
+      padding: 0 8px;
+      background: #198ff5;
+      color: #fff;
+      border: 0;
+    }
+
+    .brand {
+      display: none;
+    }
+
+    .topbar-title {
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .window-controls {
+      display: flex;
+      align-self: stretch;
+      margin-left: auto;
+    }
+
+    .window-controls button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 100%;
+      border: 0;
+      background: transparent;
+      color: white;
+      font: 17px/1 "Segoe UI", sans-serif;
+    }
+
+    .window-icon {
+      display: block;
+      position: relative;
+    }
+
+    .minimize-icon {
+      width: 12px;
+      height: 12px;
+    }
+
+    .minimize-icon::after {
+      position: absolute;
+      top: 5px;
+      left: 0;
+      width: 12px;
+      height: 2px;
+      background: #fff;
+      content: "";
+    }
+
+    .maximize-icon {
+      width: 11px;
+      height: 11px;
+      border: 1px solid #fff;
+    }
+
+    .window-controls button:hover {
+      background: rgba(255, 255, 255, .16);
+    }
+
+    .window-controls button:last-child:hover {
+      background: #e81123;
+    }
+
+    .menubar,
+    .commandbar {
+      display: none;
+    }
+
+    .page {
+      width: 100%;
+      max-width: none;
+      min-height: calc(100vh - 34px);
+      margin: 0;
+      padding: 0 18px 62px;
+      background: #fff;
+      border: 0;
+      box-shadow: none;
+    }
+
+    .crumb,
+    .project-head,
+    .steps {
+      display: none;
+    }
+
+    .switcher {
+      height: 43px;
+      gap: 0;
+      margin: 0;
+      border: 0;
+      border-bottom: 1px solid transparent;
+    }
+
+    .switcher button {
+      min-width: 50px;
+      height: 36px;
+      margin: 0 56px 0 0;
+      padding: 0 1px;
+      border: 0;
+      border-bottom: 1px solid transparent;
+      background: transparent;
+      color: #333;
+      font-size: 12px;
+      font-weight: 400;
+      text-align: left;
+    }
+
+    .switcher button.active {
+      color: var(--blue);
+      border-bottom-color: var(--blue);
+      font-weight: 600;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .card,
+    .intro-card {
+      border: 0;
+      border-radius: 0;
+      background: #fff;
+      box-shadow: none;
+    }
+
+    .intro-card {
+      min-height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 3px 0 13px;
+      margin: 0;
+    }
+
+    .intro-row {
+      gap: 0;
+    }
+
+    .info-icon,
+    .rule-note {
+      display: none;
+    }
+
+    .intro-title {
+      display: none;
+    }
+
+    .intro-copy {
+      color: #777;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 11px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+
+    .toolbar-left,
+    .counter,
+    .toolbar .search {
+      display: none;
+    }
+
+    .toolbar-right {
+      gap: 11px;
+      flex-wrap: nowrap;
+    }
+
+    .btn {
+      min-height: 28px;
+      padding: 5px 11px;
+      border: 1px solid #d5d5d5;
+      border-radius: 4px;
+      background: #fff;
+      color: #444;
+      font-size: 12px;
+      font-weight: 500;
+      transition: background .12s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: #aabdd0;
+      background: #f7fbff;
+    }
+
+    .btn.primary {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: white;
+    }
+
+    .btn.primary:hover {
+      background: #087be0;
+    }
+
+    #resetConfig {
+      border-color: var(--amber);
+      background: var(--amber);
+      color: #fff;
+    }
+
+    #resetConfig:hover {
+      background: #d98720;
+    }
+
+    #chooseTemplate {
+      border-color: var(--green);
+      background: var(--green);
+      color: #fff;
+    }
+
+    #chooseTemplate:hover {
+      background: #079648;
+    }
+
+    #saveTemplate {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid #d8d8d8;
+    }
+
+    .account-table {
+      width: 100%;
+      min-width: 760px;
+      table-layout: fixed;
+      border-collapse: collapse;
+    }
+
+    .account-table th,
+    .account-table td {
+      border-right: 1px solid #ededed;
+      border-bottom: 1px solid #e8e8e8;
+    }
+
+    .account-table th {
+      position: static;
+      height: 40px;
+      padding: 6px 5px;
+      background: #fff;
+      color: #222;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .account-table th:first-child,
+    .account-table td:first-child {
+      width: 158px;
+      padding-left: 4px;
+      text-align: left;
+    }
+
+    .account-table th:last-child,
+    .account-table td:last-child {
+      border-right: 0;
+    }
+
+    .account-table th:first-child,
+    .account-table th:last-child {
+      text-align: center;
+    }
+
+    .account-table td {
+      height: 47px;
+      padding: 4px;
+      background: #fff;
+      color: #292929;
+      font-size: 12px;
+      vertical-align: middle;
+    }
+
+    .account-table tbody tr:nth-child(even) td,
+    .account-table tbody tr:hover td {
+      background: #fff;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .process-name {
+      color: #222;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+
+    .account-tags {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 11px;
+      min-height: 36px;
+    }
+
+    .account-tag {
+      min-height: 36px;
+      gap: 6px;
+      padding: 5px 8px;
+      border: 1px solid #d6d6d6;
+      border-radius: 5px;
+      background: #f1f1f1;
+      color: #555;
+      font-size: 12px;
+    }
+
+    .account-tag.blue-tag {
+      border-color: #70b7ff;
+      background: #d7ebff;
+      color: #3e4b58;
+    }
+
+    .account-tag[draggable="true"] {
+      cursor: grab;
+    }
+
+    .account-tag.locked {
+      border-color: #d6d6d6;
+      background: #f1f1f1;
+    }
+
+    .account-tag-code,
+    .tag-lock {
+      display: none;
+    }
+
+    .tag-delete {
+      width: 17px;
+      height: 17px;
+      font-size: 16px;
+      line-height: 15px;
+      color: #929292;
+    }
+
+    .blue-tag .tag-delete {
+      color: #168cff;
+    }
+
+    .tag-delete:hover {
+      background: #eaf4ff;
+      color: var(--blue);
+    }
+
+    .tag-delete:disabled {
+      color: #929292;
+    }
+
+    .add-account {
+      min-height: 36px;
+      padding: 5px 9px;
+      border: 1px dashed #78b9ff;
+      border-radius: 4px;
+      background: #fff;
+      color: #168cff;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .add-account:hover {
+      border-color: var(--blue);
+      background: #f3f9ff;
+    }
+
+    .empty-tags {
+      display: none;
+    }
+
+    .empty-flow .add-account {
+      opacity: 0;
+    }
+
+    .empty-flow:hover .add-account,
+    .empty-flow .add-account:focus {
+      opacity: 1;
+    }
+
+    .tall-layout .table-footer {
+      position: static;
+      padding: 14px 0;
+    }
+
+    .tall-layout .page {
+      padding-bottom: 18px;
+    }
+
+    .table-footer {
+      position: fixed;
+      right: 20px;
+      bottom: 17px;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+
+    #selectionSummary {
+      display: none;
+    }
+
+    .footer-actions {
+      gap: 10px;
+    }
+
+    #prevStep {
+      color: #999;
+      border-color: #d0d0d0;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, .2);
+    }
+
+    #prevStep:disabled {
+      cursor: default;
+    }
+
+    #nextStep {
+      min-width: 58px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, .2);
+    }
+
+    .screen-footnote {
+      display: none;
+    }
+
+    .templates-head {
+      padding: 18px 0 14px;
+    }
+
+    .templates-head h2,
+    .section-title {
+      font-size: 16px;
+    }
+
+    .templates-head p {
+      color: var(--muted);
+    }
+
+    .filter-row {
+      padding: 0 0 12px;
+    }
+
+    .filter-pill,
+    .meta-chip {
+      border-radius: 4px;
+    }
+
+    .template-table {
+      min-width: 760px;
+    }
+
+    .template-table th {
+      background: #fafafa;
+    }
+
+    .template-management-table th:first-child,
+    .template-management-table td:first-child {
+      width: auto;
+      padding-left: 9px;
+      padding-right: 9px;
+    }
+
+    .template-management-table thead th {
+      text-align: center;
+    }
+
+    .template-management-table td:first-child {
+      text-align: left;
+    }
+
+    .template-choice-table.template-management-table th,
+    .template-choice-table.template-management-table td,
+    .template-choice-table.template-management-table tr:hover td {
+      background: #fff;
+    }
+
+    .template-management-table td:last-child {
+      text-align: center;
+    }
+
+    .template-management-table tr:not(.template-incompatible) {
+      cursor: default;
+    }
+
+    .template-actions {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .template-action-btn {
+      min-height: 25px;
+      padding: 3px 8px;
+      border: 1px solid #cbd3df;
+      border-radius: 4px;
+      background: #fff;
+      color: #344563;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .template-action-btn:hover:not(:disabled) {
+      border-color: #7a9ed6;
+      background: #f8fbff;
+    }
+
+    .template-action-btn.apply {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .template-action-btn.apply:hover:not(:disabled) {
+      border-color: #0c55bd;
+      background: #0c55bd;
+    }
+
+    .template-action-btn.delete {
+      border-color: var(--red);
+      background: var(--red);
+      color: #fff;
+    }
+
+    .template-action-btn.delete:hover {
+      border-color: #ae2e24;
+      background: #ae2e24;
+    }
+
+    .template-action-btn:disabled {
+      border-color: #d5d9de;
+      background: #e6e8eb;
+      color: #9aa0a6;
+      cursor: not-allowed;
+    }
+
+    .template-empty {
+      padding: 18px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .modal {
+      border: 1px solid #cfe0f0;
+      border-top: 1px solid #198ff5;
+      border-radius: 6px;
+      box-shadow: 0 12px 32px rgba(30, 70, 115, .2);
+    }
+
+    .modal-head {
+      height: 33px;
+      min-height: 33px;
+      padding: 0 12px;
+      background: #198ff5;
+      border-bottom-color: #147bd1;
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .close {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+    }
+
+    .close {
+      color: #fff;
+    }
+
+    .close:hover {
+      background: rgba(255, 255, 255, .16);
+      color: #fff;
+    }
+
+    .modal-foot {
+      background: #f8fbff;
+      border-top-color: #e2edf8;
+    }
+
+    .modal.reset-confirm {
+      width: 260px;
+      aspect-ratio: 16 / 9;
+    }
+
+    .modal.reset-confirm.previous-step-confirm {
+      width: 292px;
+      height: 146.25px;
+      aspect-ratio: auto;
+    }
+
+    .modal.reset-confirm.auto-width-confirm {
+      width: max-content;
+      min-width: 0;
+      max-width: calc(100vw - 48px);
+      height: 146.25px;
+      aspect-ratio: auto;
+    }
+
+    .modal.reset-confirm .modal-body {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      padding: 12px;
+    }
+
+    .modal.reset-confirm .modal-foot {
+      padding: 0 12px 12px;
+      border-top: 0;
+      background: transparent;
+    }
+
+    .reset-confirm-message {
+      margin: 0;
+      line-height: 1.5;
+      white-space: nowrap;
+    }
+
+    .alert {
+      border-color: #cfe5fb;
+      border-radius: 4px;
+      background: #f2f8ff;
+    }
+
+    .alert.warning {
+      border-color: #f2d89b;
+      background: #fff8eb;
+    }
+
+    .template-option {
+      border-color: #e4edf6;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background .12s ease;
+    }
+
+    .template-option:hover {
+      background: #f2f8ff;
+    }
+
+    .picker-list {
+      border-color: #d8e2ec;
+      border-radius: 4px;
+      background: #fff;
+      max-height: 430px;
+      padding: 4px;
+    }
+
+    .picker-search {
+      width: 100%;
+    }
+
+    .picker-search input {
+      padding: 0 36px 0 11px;
+    }
+
+    .picker-search .picker-search-button {
+      top: 50%;
+      right: 6px;
+      left: auto;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #64788b;
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+      transform: translateY(-50%);
+    }
+
+    .picker-search .picker-search-button:hover {
+      color: var(--blue);
+    }
+
+    .picker-category+.picker-category {
+      margin-top: 2px;
+    }
+
+    .picker-category-toggle {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      height: 32px;
+      padding: 0 8px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: #292929;
+      font-size: 12px;
+      text-align: left;
+    }
+
+    .picker-category-toggle:hover,
+    .picker-category-toggle[aria-expanded="true"] {
+      background: #eee;
+    }
+
+    .picker-chevron {
+      display: inline-block;
+      width: 12px;
+      margin-right: 2px;
+      font-size: 18px;
+      line-height: 1;
+      transition: transform .12s ease;
+    }
+
+    .picker-chevron::before {
+      content: "›";
+    }
+
+    .picker-category-toggle[aria-expanded="true"] .picker-chevron {
+      transform: rotate(90deg);
+    }
+
+    .picker-category-options {
+      padding: 2px 6px 6px 26px;
+    }
+
+    .picker-option {
+      min-height: 32px;
+      padding: 5px 8px;
+      border: 0;
+      border-radius: 4px;
+    }
+
+    .picker-option input {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--blue);
+    }
+
+    .picker-empty-category {
+      padding: 7px 8px;
+      color: #74879a;
+    }
+
+    .picker-empty {
+      padding: 12px;
+      color: #74879a;
+      text-align: center;
+    }
+
+    .picker-option span {
+      flex: 1;
+    }
+
+    .picker-option:hover {
+      background: #f2f8ff;
+    }
+
+    .toast {
+      border-radius: 4px;
+    }
+
+    @media (max-width: 950px) {
+      .intro-card {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 9px;
+        padding: 8px 0 13px;
+      }
+
+      .toolbar {
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="topbar-title">业务流程账户设置</div>
+    <div class="window-controls" aria-label="窗口控制"><button aria-label="最小化"><span class="window-icon minimize-icon"
+          aria-hidden="true"></span></button><button aria-label="最大化"><span class="window-icon maximize-icon"
+          aria-hidden="true"></span></button><button aria-label="关闭">×</button></div>
+  </header>
+
+  <main class="page">
+    <nav class="switcher" aria-label="原型视图">
+      <button class="active" data-screen="config">账户设置</button>
+      <button data-screen="templates">模板管理</button>
+    </nav>
+
+    <section class="screen active" id="configScreen">
+      <div class="card intro-card">
+        <div class="intro-row">
+          <div>
+            <div class="intro-copy">根据被审计单位实际业务情况，设置各业务流程下受影响的相关账户。<br>设置结果将影响“了解业务流程层面的内部控制”底稿，建项后无法修改。</div>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="toolbar-right">
+            <button class="btn" id="resetConfig">恢复默认值</button>
+            <button class="btn" id="chooseTemplate">选择模板</button>
+            <button class="btn" id="saveTemplate">保存模板</button>
+          </div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="account-table">
+          <thead>
+            <tr>
+              <th style="width:158px">业务流程</th>
+              <th>受本业务流程影响的账户</th>
+            </tr>
+          </thead>
+          <tbody id="accountRows"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="table-footer">
+          <span id="selectionSummary">账户可拖动到其他流程；带锁标签不可移出强制流程</span>
+          <div class="footer-actions">
+            <button class="btn" id="prevStep">上一步</button>
+            <button class="btn primary" id="nextStep">创建</button>
+          </div>
+        </div>
+      </div>
+      <div class="screen-footnote">提示：调整流程归属后，系统预设控制中不再属于该流程的账户关系将同步移除。账户是否适用、是否相关及相关认定仍在后续底稿中判断。</div>
+    </section>
+
+    <section class="screen" id="templatesScreen">
+      <div class="card">
+        <div class="templates-head">
+          <div>
+            <h2>集团模板管理</h2>
+            <p>仅展示当前项目所属集团内的模板。</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="template-choice-table template-management-table">
+            <thead>
+              <tr>
+                <th>模板名称</th>
+                <th>来源项目</th>
+                <th>审计期间</th>
+                <th>行业</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="templateRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop" role="presentation">
+    <section class="modal" id="modalBox" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h3 id="modalTitle"></h3>
+        <button class="close" id="closeModal" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"></div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const flows = [
+      { id: "cash", label: "货币资金流程" },
+      { id: "purchase", label: "采购与付款流程" },
+      { id: "sales", label: "销售与收款流程" },
+      { id: "production", label: "生产与仓储流程" },
+      { id: "payroll", label: "工薪与人事流程" },
+      { id: "finance", label: "筹资与投资流程" },
+      { id: "fixed", label: "固定资产流程" }
+    ];
+
+    const accountCategories = [
+      { id: "assets", label: "资产类", prefixes: ["1"], accountCodes: ["5301"] },
+      { id: "liabilities", label: "负债类", prefixes: ["2"] },
+      { id: "equity", label: "所有者权益类", prefixes: ["4"] },
+      { id: "profit-loss", label: "损益类", prefixes: ["5", "6"] },
+      { id: "off-balance", label: "表外类", prefixes: ["9"] }
+    ];
+
+    const initialAccounts = [
+      { code: "1001", name: "货币资金", forced: "cash", flows: ["cash"] },
+      { code: "1123", name: "预付账款", flows: ["purchase"] },
+      { code: "5301", name: "开发支出", tone: "blue", flows: ["purchase"] },
+      { code: "2201", name: "应付票据", flows: ["purchase"] },
+      { code: "2202", name: "应付账款", flows: ["purchase"] },
+      { code: "2701", name: "长期应付款", tone: "blue", flows: ["purchase"] },
+      { code: "6601", name: "销售费用", tone: "blue", flows: ["purchase"] },
+      { code: "6602", name: "管理费用", tone: "blue", flows: ["purchase"] },
+      { code: "6603", name: "研发费用", tone: "blue", flows: ["purchase"] },
+      { code: "1121", name: "应收票据", flows: ["sales"] },
+      { code: "1122", name: "应收账款", flows: ["sales"] },
+      { code: "1231", name: "合同资产", flows: ["sales"] },
+      { code: "1531", name: "长期应收款", tone: "blue", flows: ["sales"] },
+      { code: "2203", name: "预收款项", flows: ["sales"] },
+      { code: "2205", name: "合同负债", tone: "blue", flows: ["sales"] },
+      { code: "2221", name: "应交税费", tone: "blue", flows: ["sales"] },
+      { code: "6001", name: "营业收入", flows: ["sales"] },
+      { code: "6403", name: "税金及附加", tone: "blue", flows: ["sales"] },
+      { code: "6701", name: "信用减值损失", tone: "blue", flows: ["sales"] },
+      { code: "1405", name: "存货", flows: ["production"] },
+      { code: "6401", name: "营业成本", flows: ["production"] },
+      { code: "2211", name: "应付职工薪酬", flows: ["payroll"] },
+      { code: "2212", name: "长期应付职工薪酬", flows: ["payroll"] },
+      { code: "1101", name: "交易性金融资产", tone: "blue", flows: ["finance"] },
+      { code: "1102", name: "衍生金融资产", flows: ["finance"] },
+      { code: "1132", name: "应收款项融资", tone: "blue", flows: ["finance"] },
+      { code: "1221", name: "其他应收款", flows: ["finance"] },
+      { code: "1481", name: "持有待售资产", flows: ["finance"] },
+      { code: "1451", name: "一年内到期的非流动资产", flows: ["finance"] },
+      { code: "1901", name: "其他流动资产", tone: "blue", flows: ["finance"] },
+      { code: "1501", name: "债权投资", flows: ["finance"] },
+      { code: "1502", name: "其他债权投资", flows: ["finance"] },
+      { code: "1511", name: "长期股权投资", flows: ["finance"] },
+      { code: "1512", name: "其他权益工具投资", tone: "blue", flows: ["finance"] },
+      { code: "1532", name: "其他非流动金融资产", flows: ["finance"] },
+      { code: "1711", name: "商誉", flows: ["finance"] },
+      { code: "1811", name: "递延所得税资产", tone: "blue", flows: ["finance"] },
+      { code: "1622", name: "公益性生物资产", flows: ["finance"] },
+      { code: "1902", name: "其他非流动资产", flows: ["finance"] },
+      { code: "2001", name: "短期借款", flows: ["finance"] },
+      { code: "2101", name: "交易性金融负债", flows: ["finance"] },
+      { code: "2102", name: "衍生金融负债", tone: "blue", flows: ["finance"] },
+      { code: "2241", name: "其他应付款", flows: ["finance"] },
+      { code: "2247", name: "持有待售负债", flows: ["finance"] },
+      { code: "2502", name: "一年内到期的非流动负债", flows: ["finance"] },
+      { code: "2208", name: "其他流动负债", flows: ["finance"] },
+      { code: "2501", name: "长期借款", flows: ["finance"] },
+      { code: "2503", name: "应付债券", flows: ["finance"] },
+      { code: "2801", name: "预计负债", flows: ["finance"] },
+      { code: "1521", name: "投资性房地产", flows: ["fixed"] },
+      { code: "1601", name: "固定资产", flows: ["fixed"] },
+      { code: "1604", name: "在建工程", flows: ["fixed"] },
+      { code: "1621", name: "生产性生物资产", flows: ["fixed"] },
+      { code: "1631", name: "油气资产", flows: ["fixed"] },
+      { code: "1708", name: "使用权资产", flows: ["fixed"] },
+      { code: "1701", name: "无形资产", flows: ["fixed"] },
+      { code: "1801", name: "长期待摊费用", flows: ["fixed"] },
+      { code: "2702", name: "租赁负债", flows: ["fixed"] },
+      { code: "6115", name: "资产处置收益", flows: ["fixed"] },
+      { code: "2401", name: "递延收益", flows: ["finance"] },
+      { code: "2901", name: "递延所得税负债", flows: ["finance"] },
+      { code: "2902", name: "其他非流动负债", flows: ["finance"] },
+      { code: "4001", name: "实收资本（股本）", tone: "blue", flows: ["finance"] },
+      { code: "4003", name: "其他权益工具", flows: ["finance"] },
+      { code: "4002", name: "资本公积", flows: ["finance"] },
+      { code: "4201", name: "库存股", flows: ["finance"] },
+      { code: "4103", name: "其他综合收益", flows: ["finance"] },
+      { code: "4104", name: "专项储备", flows: ["finance"] },
+      { code: "4101", name: "盈余公积", flows: ["finance"] },
+      { code: "4105", name: "未分配利润", flows: ["finance"] },
+      { code: "6604", name: "财务费用", flows: ["finance"] },
+      { code: "6117", name: "其他收益", flows: ["finance"] },
+      { code: "6111", name: "投资收益", tone: "blue", flows: ["finance"] },
+      { code: "6118", name: "净敞口套期收益", flows: ["finance"] },
+      { code: "6119", name: "公允价值变动收益", flows: ["finance"] },
+      { code: "6702", name: "资产减值损失", tone: "blue", flows: ["finance"] },
+      { code: "6301", name: "营业外收入", flows: ["finance"] },
+      { code: "6711", name: "营业外支出", flows: ["finance"] },
+      { code: "6801", name: "所得税费用", tone: "blue", flows: ["finance"] },
+      { code: "6991", name: "其他综合收益的税后净额", flows: ["finance"] }
+    ];
+
+    let accounts = cloneAccounts(initialAccounts);
+    const currentProjectIndustry = "通用";
+    let templates = [
+      {
+        id: "generic-2024",
+        name: "澄海集团通用业务流程模板",
+        source: "澄海科技有限公司",
+        period: "2024.01.01-2024.12.31",
+        industry: "通用",
+        count: 10,
+        uploader: "林项目经理",
+        date: "2025-03-18 14:32",
+        mappings: {
+          "1001": ["cash"], "1002": ["cash"], "1122": ["sales"], "1131": ["sales"],
+          "1405": ["production"], "2202": ["purchase"], "2211": ["payroll"], "1601": ["fixed"],
+          "2001": ["finance"], "6001": ["sales"]
+        }
+      },
+      {
+        id: "bank-2024",
+        name: "澄海集团商业银行业务模板",
+        source: "澄海商业银行股份有限公司",
+        period: "2023.01.01-2023.12.31",
+        industry: "商业银行",
+        count: 11,
+        uploader: "周项目经理",
+        date: "2024-03-21 10:05",
+        mappings: {
+          "1001": ["cash"], "1002": ["cash"], "1122": ["sales"], "1123": ["purchase"],
+          "1405": ["production"], "2202": ["purchase"], "2211": ["payroll"], "1601": ["fixed"],
+          "2001": ["finance"], "6001": ["sales"], "6901": ["payroll"]
+        }
+      },
+      {
+        id: "futures-2025",
+        name: "澄海集团期货业务模板",
+        source: "澄海期货有限公司",
+        period: "2025.01.01-2025.12.31",
+        industry: "期货公司",
+        count: 8,
+        uploader: "陈项目经理",
+        date: "2025-04-02 09:16",
+        mappings: {
+          "1001": ["cash"], "1123": ["purchase"], "1122": ["sales"], "1405": ["production"],
+          "2211": ["payroll"], "1101": ["finance"], "1601": ["fixed"]
+        }
+      }
+    ];
+    let selectedTemplate = null;
+    let pendingDeleteTemplateId = null;
+    let previewReturnsToChooser = false;
+    let applyConfirmationReturnsToChooser = false;
+    let activePickerFlow = null;
+    let pickerSelection = new Set();
+    let expandedAccountCategories = new Set();
+    let toastTimer;
+
+    function cloneAccounts(list) {
+      return list.map(a => ({ ...a, flows: [...a.flows] }));
+    }
+
+    function getAccountCategory(account) {
+      const category = accountCategories.find(category =>
+        category.prefixes.includes(account.code[0]) ||
+        (category.accountCodes && category.accountCodes.includes(account.code)));
+      if (!category) throw new Error(`无法识别账户类别：${account.code}`);
+      return category;
+    }
+
+    function isAccountLocked(account, flowId) {
+      return account.forced === flowId ||
+        (account.tone !== "blue" && account.flows.includes(flowId));
+    }
+
+    function renderAccountPicker(query) {
+      const normalizedQuery = query.trim().toLowerCase();
+      const matchesByCategory = accountCategories.map(category => ({
+        category,
+        accounts: accounts.filter(account =>
+          getAccountCategory(account).id === category.id &&
+          account.name.toLowerCase().includes(normalizedQuery))
+      }));
+      const matchCount = matchesByCategory.reduce((total, group) => total + group.accounts.length, 0);
+      document.getElementById("pickerList").innerHTML = matchesByCategory
+        .filter(group => !normalizedQuery || group.accounts.length > 0)
+        .map(({ category, accounts: categoryAccounts }) => {
+          const expanded = expandedAccountCategories.has(category.id);
+          const options = categoryAccounts.map(account => {
+            const locked = isAccountLocked(account, activePickerFlow);
+            const checked = locked || pickerSelection.has(account.code);
+            return `<label class="picker-option">
+              <input class="picker-check" type="checkbox" value="${escapeHtml(account.code)}" ${checked ? "checked" : ""} ${locked ? "disabled" : ""}>
+              <span>${escapeHtml(account.name)}</span>
+            </label>`;
+          }).join("");
+          const content = categoryAccounts.length
+            ? options
+            : `<div class="picker-empty-category">暂无账户</div>`;
+          return `<section class="picker-category">
+            <button type="button" class="picker-category-toggle" data-account-category="${category.id}" aria-expanded="${expanded}">
+              <span class="picker-chevron" aria-hidden="true"></span>${category.label}
+            </button>
+            ${expanded ? `<div class="picker-category-options">${content}</div>` : ""}
+          </section>`;
+        }).join("");
+      document.getElementById("pickerEmpty").style.display = matchCount ? "none" : "block";
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function showToast(message, error) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.toggle("error", !!error);
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+    }
+
+    function validateMappings(rows) {
+      for (const account of rows) {
+        if (!account.flows.length) return `${account.code} ${account.name} 至少应当归属于一个业务流程`;
+        if (account.forced && !account.flows.includes(account.forced)) {
+          return `${account.code} ${account.name} 必须归属于货币资金流程`;
+        }
+      }
+      return "";
+    }
+
+    function renderAccounts() {
+      document.getElementById("accountRows").innerHTML = flows.map(flow => {
+        const visible = accounts.filter(account => account.flows.includes(flow.id));
+        const tags = visible.map(account => {
+          const locked = isAccountLocked(account, flow.id);
+          const lock = account.forced === flow.id ? `<span class="tag-lock">必选</span>` : "";
+          const removeTitle = locked ? "当前账户不可移除" : "从当前流程移除";
+          return `<span class="account-tag ${locked ? "locked" : ""} ${account.tone === "blue" ? "blue-tag" : ""}" data-account="${escapeHtml(account.code)}" data-flow="${flow.id}" draggable="${!locked}" title="${locked ? removeTitle : "拖动以调整流程归属"}">
+            <span class="account-tag-code">${escapeHtml(account.code)}</span><span>${escapeHtml(account.name)}</span>${lock}
+            <button type="button" class="tag-delete" data-remove-account="${escapeHtml(account.code)}" data-flow="${flow.id}" ${locked ? "disabled" : ""} aria-label="${removeTitle}">×</button>
+          </span>`;
+        }).join("");
+        const empty = visible.length ? "" : `<span class="empty-tags">暂无账户</span>`;
+        return `<tr data-drop-flow="${flow.id}">
+          <td class="process-name">${flow.label}</td>
+          <td class="${visible.length ? "" : "empty-flow"}"><div class="account-tags">${tags}${empty}<button type="button" class="add-account" data-add-flow="${flow.id}">＋ 选择账户</button></div></td>
+        </tr>`;
+      }).join("");
+      const counts = flows.map(flow => {
+        const count = accounts.filter(a => a.flows.includes(flow.id)).length;
+        return `${flow.label} ${count}`;
+      }).join("　·　");
+      document.getElementById("selectionSummary").textContent = counts;
+      document.body.classList.toggle("tall-layout", document.documentElement.scrollHeight > window.innerHeight);
+    }
+
+    function openAccountPicker(flowId) {
+      activePickerFlow = flowId;
+      pickerSelection = new Set(accounts
+        .filter(account => account.flows.includes(flowId) || account.forced === flowId)
+        .map(account => account.code));
+      expandedAccountCategories = new Set();
+      const body = `<div class="search picker-search">
+          <input id="accountPickerSearch" placeholder="请输入关键词搜索">
+          <button type="button" class="search-icon picker-search-button" aria-label="搜索">⌕</button>
+        </div>
+        <div class="picker-list" id="pickerList"></div>
+        <div class="picker-empty" id="pickerEmpty" style="display:none">无匹配账户</div>`;
+      openModal(`选择账户（${flows.find(item => item.id === flowId).label}）`, body,
+        `<button class="btn" data-close>取消</button><button class="btn" id="clearAccountPicker">清空</button><button class="btn primary" id="confirmAddAccounts">确定</button>`, true);
+      renderAccountPicker("");
+    }
+
+    function switchScreen(name) {
+      document.querySelectorAll(".switcher button").forEach(button => button.classList.toggle("active", button.dataset.screen === name));
+      document.getElementById("configScreen").classList.toggle("active", name === "config");
+      document.getElementById("templatesScreen").classList.toggle("active", name === "templates");
+      if (name === "templates") renderTemplates();
+    }
+
+    function renderTemplates() {
+      document.getElementById("templateRows").innerHTML = templates.length
+        ? templates.map(template => {
+          const compatible = template.industry === currentProjectIndustry;
+          const templateId = escapeHtml(template.id);
+          return `<tr>
+          <td>${escapeHtml(template.name)}</td>
+          <td>${escapeHtml(template.source)}</td>
+          <td>${escapeHtml(template.period || "—")}</td>
+          <td>${escapeHtml(template.industry)}</td>
+          <td><div class="template-actions">
+            <button type="button" class="template-action-btn" data-template-action="preview" data-template-id="${templateId}">预览</button>
+            <button type="button" class="template-action-btn apply" data-template-action="apply" data-template-id="${templateId}" ${compatible ? "" : "disabled"}>应用</button>
+            <button type="button" class="template-action-btn delete" data-template-action="delete" data-template-id="${templateId}">删除</button>
+          </div></td>
+        </tr>`;
+        }).join("")
+        : `<tr><td class="template-empty" colspan="5">暂无模板</td></tr>`;
+    }
+
+    function openModal(title, body, buttons, wide, resetConfirm, previousStepConfirm, autoWidthConfirm) {
+      const box = document.getElementById("modalBox");
+      box.classList.toggle("wide", !!wide);
+      box.classList.toggle("reset-confirm", !!resetConfirm);
+      box.classList.toggle("previous-step-confirm", !!previousStepConfirm);
+      box.classList.toggle("auto-width-confirm", !!autoWidthConfirm);
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").innerHTML = body;
+      document.getElementById("modalFoot").innerHTML = buttons;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function openConfirmation(message, confirmButtonId, cancelButtonId, previousStepConfirm, autoWidthConfirm) {
+      const body = `<p class="reset-confirm-message">${escapeHtml(message)}</p>`;
+      const cancelButton = cancelButtonId
+        ? `<button class="btn" id="${cancelButtonId}">取消</button>`
+        : `<button class="btn" data-close>取消</button>`;
+      openModal("提示", body,
+        `${cancelButton}<button class="btn primary" id="${confirmButtonId}">确定</button>`,
+        false, true, previousStepConfirm, autoWidthConfirm);
+    }
+
+    function openResetConfirmation() {
+      openConfirmation("将恢复为系统默认值，是否确认执行？", "confirmResetConfig");
+    }
+
+    function openPreviousStepConfirmation() {
+      openConfirmation("当前账户设置数据将丢失，是否确认返回上一步？", "confirmPreviousStep", null, true);
+    }
+
+    function openTemplateDeleteConfirmation(template) {
+      pendingDeleteTemplateId = template.id;
+      openConfirmation("删除后不可恢复，是否确认执行？", "confirmDeleteTemplate", null, false, true);
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+      document.getElementById("modalBox").classList.remove("save-template");
+      selectedTemplate = null;
+      pendingDeleteTemplateId = null;
+      previewReturnsToChooser = false;
+      applyConfirmationReturnsToChooser = false;
+      activePickerFlow = null;
+      pickerSelection = new Set();
+      expandedAccountCategories = new Set();
+    }
+
+    function templateOptionHtml(template, selectedId) {
+      const compatible = template.industry === currentProjectIndustry;
+      const selected = compatible && template.id === selectedId;
+      return `<tr class="${compatible ? "" : "template-incompatible"}" data-template-choice-row>
+        <td><input type="radio" name="templateChoice" value="${escapeHtml(template.id)}" aria-label="选择${escapeHtml(template.name)}" ${selected ? "checked" : ""} ${compatible ? "" : "disabled"}></td>
+        <td>${escapeHtml(template.name)}</td>
+        <td>${escapeHtml(template.source)}</td>
+        <td>${escapeHtml(template.period || "—")}</td>
+        <td>${escapeHtml(template.industry)}</td>
+      </tr>`;
+    }
+
+    function openChooseTemplate(selectedId) {
+      const firstCompatible = templates.find(template => template.industry === currentProjectIndustry);
+      const requestedTemplate = templates.find(template => template.id === selectedId && template.industry === currentProjectIndustry);
+      const activeId = requestedTemplate ? requestedTemplate.id : firstCompatible ? firstCompatible.id : "";
+      const body = `<div class="table-wrap">
+        <table class="template-choice-table">
+          <thead><tr><th>选择</th><th>模板名称</th><th>来源项目</th><th>审计期间</th><th>行业</th></tr></thead>
+          <tbody>${templates.map(template => templateOptionHtml(template, activeId)).join("")}</tbody>
+        </table>
+      </div>`;
+      openModal("选择集团模板", body,
+        `<button class="btn" data-close>取消</button><button class="btn primary" id="previewTemplate">预览</button><button class="btn primary" id="requestApplyTemplate">应用</button>`, true);
+    }
+
+    function getChosenTemplate() {
+      const selected = document.querySelector('input[name="templateChoice"]:checked');
+      return templates.find(template => template.id === (selected && selected.value));
+    }
+
+    function openTemplateApplyConfirmation(template, returnToChooser) {
+      selectedTemplate = template;
+      applyConfirmationReturnsToChooser = !!returnToChooser;
+      openConfirmation("将覆盖现有的数据，是否确认执行？", "confirmApplyTemplate", "cancelApplyTemplate");
+    }
+
+    function openSaveTemplate() {
+      const body = `<label class="form-label" for="templateName">模板名称 <span style="color:#c9372c">*</span></label>
+        <input class="form-input" id="templateName" maxlength="60" placeholder="请输入">
+        <div class="hint">模板仅适用于当前集团，模板名称不可重复。每次保存均生成新模板，不会覆盖已有模板。</div>
+        <div class="hint" id="nameError" style="color:#c9372c;display:none">请输入模板名称。</div>`;
+      openModal("保存模板", body,
+        `<button class="btn" data-close>取消</button><button class="btn primary" id="confirmSaveTemplate">保存并上传</button>`);
+      setTimeout(() => document.getElementById("templateName").focus(), 0);
+    }
+
+    function renderTemplateAccountTable(template) {
+      const previewAccounts = cloneAccounts(accounts);
+      previewAccounts.forEach(account => {
+        if (Object.prototype.hasOwnProperty.call(template.mappings, account.code)) {
+          account.flows = [...template.mappings[account.code]];
+        }
+      });
+      const rows = flows.map(flow => {
+        const visible = previewAccounts.filter(account => account.flows.includes(flow.id));
+        const tags = visible.length
+          ? visible.map(account => `<span class="account-tag ${account.tone === "blue" ? "blue-tag" : ""}">${escapeHtml(account.name)}</span>`).join("")
+          : `<span class="empty-tags">暂无账户</span>`;
+        return `<tr>
+          <td class="process-name">${escapeHtml(flow.label)}</td>
+          <td><div class="account-tags">${tags}</div></td>
+        </tr>`;
+      }).join("");
+      return `<div class="table-wrap">
+        <table class="account-table template-preview-table">
+          <thead><tr><th style="width:158px">业务流程</th><th>受本业务流程影响的账户</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`;
+    }
+
+    function openTemplatePreview(template, returnToChooser) {
+      selectedTemplate = template;
+      previewReturnsToChooser = !!returnToChooser;
+      openModal(template.name, renderTemplateAccountTable(template),
+        `<button class="btn primary" id="exitTemplatePreview">退出预览</button>`, true);
+    }
+
+    document.querySelectorAll(".switcher button").forEach(button => {
+      button.addEventListener("click", () => switchScreen(button.dataset.screen));
+    });
+    document.getElementById("accountRows").addEventListener("click", event => {
+      const addButton = event.target.closest("[data-add-flow]");
+      if (addButton) {
+        openAccountPicker(addButton.dataset.addFlow);
+        return;
+      }
+      const removeButton = event.target.closest("[data-remove-account]");
+      if (!removeButton) return;
+      const next = cloneAccounts(accounts);
+      const account = next.find(item => item.code === removeButton.dataset.removeAccount);
+      const flowId = removeButton.dataset.flow;
+      if (!account || isAccountLocked(account, flowId)) return;
+      account.flows = account.flows.filter(id => id !== flowId);
+      const issue = validateMappings(next);
+      if (issue) {
+        showToast(issue, true);
+        return;
+      }
+      accounts = next;
+      renderAccounts();
+    });
+    document.getElementById("accountRows").addEventListener("dragstart", event => {
+      const tag = event.target.closest(".account-tag[draggable='true']");
+      if (!tag) return;
+      tag.classList.add("dragging");
+      event.dataTransfer.setData("text/plain", `${tag.dataset.account}|${tag.dataset.flow}`);
+      event.dataTransfer.effectAllowed = "move";
+    });
+    document.getElementById("accountRows").addEventListener("dragover", event => {
+      const row = event.target.closest("[data-drop-flow]");
+      if (!row) return;
+      event.preventDefault();
+      row.classList.add("flow-drop-target");
+      event.dataTransfer.dropEffect = "move";
+    });
+    document.getElementById("accountRows").addEventListener("dragleave", event => {
+      const row = event.target.closest("[data-drop-flow]");
+      if (row && !row.contains(event.relatedTarget)) row.classList.remove("flow-drop-target");
+    });
+    document.getElementById("accountRows").addEventListener("drop", event => {
+      const row = event.target.closest("[data-drop-flow]");
+      if (!row) return;
+      event.preventDefault();
+      row.classList.remove("flow-drop-target");
+      const [code, sourceFlow] = event.dataTransfer.getData("text/plain").split("|");
+      const targetFlow = row.dataset.dropFlow;
+      if (!code || sourceFlow === targetFlow) return;
+      const next = cloneAccounts(accounts);
+      const account = next.find(item => item.code === code);
+      if (!account || isAccountLocked(account, sourceFlow)) return;
+      if (account.flows.includes(targetFlow)) {
+        showToast("该账户已属于目标流程，不能重复添加", true);
+        return;
+      }
+      account.flows = account.flows.filter(id => id !== sourceFlow);
+      account.flows.push(targetFlow);
+      const issue = validateMappings(next);
+      if (issue) {
+        showToast(issue, true);
+        return;
+      }
+      accounts = next;
+      renderAccounts();
+      showToast(`已将${account.name}从${flows.find(flow => flow.id === sourceFlow).label}调整至${flows.find(flow => flow.id === targetFlow).label}`);
+    });
+    document.getElementById("accountRows").addEventListener("dragend", () => {
+      document.querySelectorAll(".account-tag.dragging, .flow-drop-target").forEach(element => {
+        element.classList.remove("dragging", "flow-drop-target");
+      });
+    });
+    document.getElementById("resetConfig").addEventListener("click", () => {
+      openResetConfirmation();
+    });
+    document.getElementById("saveTemplate").addEventListener("click", openSaveTemplate);
+    const uploadTemplateFromList = document.getElementById("uploadTemplateFromList");
+    if (uploadTemplateFromList) {
+      uploadTemplateFromList.addEventListener("click", () => {
+        switchScreen("config");
+        openSaveTemplate();
+      });
+    }
+    document.getElementById("chooseTemplate").addEventListener("click", openChooseTemplate);
+    document.getElementById("prevStep").addEventListener("click", openPreviousStepConfirmation);
+    document.getElementById("nextStep").addEventListener("click", () => {
+      const issue = validateMappings(accounts);
+      if (issue) showToast(issue, true);
+      else showToast("配置校验通过，可继续确认并创建项目");
+    });
+    document.getElementById("closeModal").addEventListener("click", closeModal);
+    document.getElementById("modalBackdrop").addEventListener("click", event => {
+      if (event.target.id === "modalBackdrop") closeModal();
+    });
+    document.getElementById("modalBody").addEventListener("input", event => {
+      if (event.target.id !== "accountPickerSearch") return;
+      const query = event.target.value.trim().toLowerCase();
+      expandedAccountCategories = query
+        ? new Set(accountCategories
+          .filter(category => accounts.some(account =>
+            getAccountCategory(account).id === category.id &&
+            account.name.toLowerCase().includes(query)))
+          .map(category => category.id))
+        : new Set();
+      renderAccountPicker(query);
+    });
+    document.getElementById("modalBody").addEventListener("change", event => {
+      const checkbox = event.target.closest(".picker-check");
+      if (!checkbox) return;
+      if (checkbox.checked) pickerSelection.add(checkbox.value);
+      else pickerSelection.delete(checkbox.value);
+    });
+    document.getElementById("modalBody").addEventListener("click", event => {
+      if (event.target.closest(".picker-search-button")) {
+        document.getElementById("accountPickerSearch").focus();
+        return;
+      }
+      const templateRow = event.target.closest("[data-template-choice-row]");
+      if (templateRow) {
+        const radio = templateRow.querySelector('input[name="templateChoice"]');
+        if (radio && !radio.disabled) radio.checked = true;
+        return;
+      }
+      const categoryButton = event.target.closest("[data-account-category]");
+      if (!categoryButton) return;
+      const categoryId = categoryButton.dataset.accountCategory;
+      if (expandedAccountCategories.has(categoryId)) expandedAccountCategories.delete(categoryId);
+      else expandedAccountCategories.add(categoryId);
+      renderAccountPicker(document.getElementById("accountPickerSearch").value);
+    });
+    document.getElementById("modalFoot").addEventListener("click", event => {
+      if (event.target.closest("[data-close]")) closeModal();
+      if (event.target.closest("#confirmResetConfig")) {
+        accounts = cloneAccounts(initialAccounts);
+        closeModal();
+        renderAccounts();
+        showToast("已恢复系统默认值");
+      }
+      if (event.target.closest("#confirmPreviousStep")) {
+        closeModal();
+        showToast("原型：返回上一步");
+      }
+      if (event.target.closest("#confirmDeleteTemplate")) {
+        const deletedTemplate = templates.find(template => template.id === pendingDeleteTemplateId);
+        if (!deletedTemplate) {
+          closeModal();
+          return showToast("模板不存在或已删除", true);
+        }
+        templates = templates.filter(template => template.id !== pendingDeleteTemplateId);
+        const deletedName = deletedTemplate.name;
+        closeModal();
+        renderTemplates();
+        showToast(`模板“${deletedName}”已删除`);
+      }
+      if (event.target.id === "clearAccountPicker" && activePickerFlow) {
+        pickerSelection = new Set(accounts
+          .filter(account => isAccountLocked(account, activePickerFlow))
+          .map(account => account.code));
+        renderAccountPicker(document.getElementById("accountPickerSearch").value);
+      }
+      if (event.target.id === "confirmAddAccounts" && activePickerFlow) {
+        const next = cloneAccounts(accounts);
+        next.forEach(account => {
+          const locked = isAccountLocked(account, activePickerFlow);
+          const selected = pickerSelection.has(account.code) || locked;
+          const belongsToFlow = account.flows.includes(activePickerFlow);
+          if (selected && !belongsToFlow) {
+            account.flows.push(activePickerFlow);
+          } else if (!selected && belongsToFlow && !locked) {
+            account.flows = account.flows.filter(flowId => flowId !== activePickerFlow);
+          }
+        });
+        const issue = validateMappings(next);
+        if (issue) return showToast(issue, true);
+        const flowName = flows.find(flow => flow.id === activePickerFlow).label;
+        accounts = next;
+        closeModal();
+        renderAccounts();
+        showToast(`已更新${flowName}账户配置`);
+      }
+      if (event.target.id === "previewTemplate") {
+        const template = getChosenTemplate();
+        if (!template || template.industry !== currentProjectIndustry) {
+          return showToast("请选择一个适用于当前项目的模板", true);
+        }
+        openTemplatePreview(template, true);
+      }
+      if (event.target.id === "requestApplyTemplate") {
+        const template = getChosenTemplate();
+        if (!template || template.industry !== currentProjectIndustry) {
+          return showToast("请选择一个适用于当前项目的模板", true);
+        }
+        openTemplateApplyConfirmation(template, true);
+      }
+      if (event.target.id === "exitTemplatePreview") {
+        const templateId = selectedTemplate ? selectedTemplate.id : "";
+        const returnToChooser = previewReturnsToChooser;
+        previewReturnsToChooser = false;
+        selectedTemplate = null;
+        if (returnToChooser) openChooseTemplate(templateId);
+        else closeModal();
+      }
+      if (event.target.id === "cancelApplyTemplate") {
+        const templateId = selectedTemplate ? selectedTemplate.id : "";
+        const returnToChooser = applyConfirmationReturnsToChooser;
+        selectedTemplate = null;
+        applyConfirmationReturnsToChooser = false;
+        if (returnToChooser) openChooseTemplate(templateId);
+        else {
+          closeModal();
+          switchScreen("templates");
+        }
+      }
+      if (event.target.id === "confirmApplyTemplate" && selectedTemplate) {
+        const next = cloneAccounts(accounts);
+        next.forEach(account => {
+          if (Object.prototype.hasOwnProperty.call(selectedTemplate.mappings, account.code)) {
+            account.flows = [...selectedTemplate.mappings[account.code]];
+          }
+        });
+        const issue = validateMappings(next);
+        if (issue) return showToast(`模板未通过归属校验：${issue}`, true);
+        accounts = next;
+        const name = selectedTemplate.name;
+        closeModal();
+        renderAccounts();
+        switchScreen("config");
+        showToast(`已应用模板“${name}”；流程控制中的预设账户关系将同步更新`);
+      }
+      if (event.target.id === "confirmSaveTemplate") {
+        const input = document.getElementById("templateName");
+        const name = input.value.trim();
+        const error = document.getElementById("nameError");
+        if (!name) {
+          error.textContent = "请输入模板名称。";
+          error.style.display = "block";
+          input.focus();
+          return;
+        }
+        if (templates.some(t => t.name.toLowerCase() === name.toLowerCase())) {
+          error.textContent = "模板名称已存在，请重新输入。";
+          error.style.display = "block";
+          input.focus();
+          return;
+        }
+        const mappings = {};
+        accounts.forEach(account => mappings[account.code] = [...account.flows]);
+        templates.unshift({
+          id: `custom-${Date.now()}`,
+          name,
+          source: "澄海科技有限公司",
+          period: "2025.01.01-2025.12.31",
+          industry: currentProjectIndustry,
+          count: accounts.length,
+          uploader: "林项目经理",
+          date: new Date().toLocaleString("zh-CN", { hour12: false }),
+          mappings
+        });
+        closeModal();
+        renderTemplates();
+        showToast(`集团模板“${name}”已上传；本次上传已保存为独立模板`);
+      }
+    });
+
+    document.getElementById("templateRows").addEventListener("click", event => {
+      const button = event.target.closest("[data-template-action]");
+      if (!button) return;
+      const template = templates.find(t => t.id === button.dataset.templateId);
+      if (!template) return;
+      if (button.dataset.templateAction === "preview") {
+        openTemplatePreview(template, false);
+      } else if (button.dataset.templateAction === "apply") {
+        if (template.industry !== currentProjectIndustry) {
+          return showToast("行业类型不一致，无法应用该模板", true);
+        }
+        openTemplateApplyConfirmation(template, false);
+      } else if (button.dataset.templateAction === "delete") {
+        openTemplateDeleteConfirmation(template);
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      document.body.classList.toggle("tall-layout", document.documentElement.scrollHeight > window.innerHeight);
+    });
+    renderAccounts();
+    renderTemplates();
+  </script>
+</body>
+
+</html>
